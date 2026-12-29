@@ -13,6 +13,7 @@
       <el-table v-loading="loading" :data="items" row-key="id" :empty-text="t('noData')" @selection-change="(rows: SnItem[]) => selected = rows">
         <el-table-column type="selection" width="44" />
         <el-table-column :label="t('code')" min-width="155"><template #default="{ row }"><code>••••-{{ row.sn_tail }}</code></template></el-table-column>
+        <!-- @vue-generic {SnItem} -->
         <el-table-column :label="t('account')" min-width="165"><template #default="{ row }"><strong v-if="isRevoked(row)">{{ deletedAccountLabel(row) }}</strong><template v-else><strong>{{ row.username }}</strong><span class="secondary block">{{ row.nickname || `#${row.user_id}` }}</span></template></template></el-table-column>
         <el-table-column :label="t('statusLabel')" width="115"><template #default="{ row }"><el-tag :type="statusType(row.status)">{{ t(`status.${row.status}`) }}</el-tag></template></el-table-column>
         <el-table-column :label="t('device')" min-width="210" show-overflow-tooltip><template #default="{ row }"><code>{{ row.device_uuid || t('notBound') }}</code></template></el-table-column>
@@ -20,6 +21,7 @@
         <el-table-column :label="t('activated')" min-width="170"><template #default="{ row }">{{ formatTime(row.activated_at) }}</template></el-table-column>
         <el-table-column :label="t('lastLogin')" min-width="170"><template #default="{ row }">{{ formatTime(row.last_login_at) }}</template></el-table-column>
         <el-table-column prop="remark" :label="t('remark')" min-width="160" show-overflow-tooltip />
+        <!-- @vue-generic {SnItem} -->
         <el-table-column :label="t('actions')" :fixed="narrow ? false : 'right'" width="242"><template #default="{ row }"><el-button link type="primary" @click="showDetail(row.id)">{{ t('detail') }}</el-button><el-button link type="primary" :disabled="busyId === row.id" @click="reveal(row)">{{ t('reveal') }}</el-button><el-button v-if="!isRevoked(row)" link :type="row.enabled ? 'danger' : 'success'" :disabled="busyId !== null" @click="toggle(row)">{{ t(row.enabled ? 'disable' : 'enable') }}</el-button></template></el-table-column>
       </el-table>
       <div class="pagination"><el-pagination v-model:current-page="page" v-model:page-size="pageSize" :total="total" :page-sizes="[20, 50, 100]" layout="total, sizes, prev, pager, next" @current-change="load" @size-change="filterList" /></div>
@@ -60,9 +62,54 @@
 </template>
 
 <script setup lang="ts">
+import {
+  ElAlert,
+  ElButton,
+  ElDescriptions,
+  ElDescriptionsItem,
+  ElDialog,
+  ElDrawer,
+  ElEmpty,
+  ElForm,
+  ElFormItem,
+  ElInput,
+  ElInputNumber,
+  ElLoadingDirective as vLoading,
+  ElMessage,
+  ElMessageBox,
+  ElOption,
+  ElPagination,
+  ElSelect,
+  ElTable,
+  ElTableColumn,
+  ElTag,
+  ElTimeline,
+  ElTimelineItem,
+} from 'element-plus'
+import 'element-plus/es/components/alert/style/css'
+import 'element-plus/es/components/button/style/css'
+import 'element-plus/es/components/descriptions/style/css'
+import 'element-plus/es/components/descriptions-item/style/css'
+import 'element-plus/es/components/dialog/style/css'
+import 'element-plus/es/components/drawer/style/css'
+import 'element-plus/es/components/empty/style/css'
+import 'element-plus/es/components/form/style/css'
+import 'element-plus/es/components/form-item/style/css'
+import 'element-plus/es/components/input/style/css'
+import 'element-plus/es/components/input-number/style/css'
+import 'element-plus/es/components/loading/style/css'
+import 'element-plus/es/components/message/style/css'
+import 'element-plus/es/components/message-box/style/css'
+import 'element-plus/es/components/option/style/css'
+import 'element-plus/es/components/pagination/style/css'
+import 'element-plus/es/components/select/style/css'
+import 'element-plus/es/components/table/style/css'
+import 'element-plus/es/components/table-column/style/css'
+import 'element-plus/es/components/tag/style/css'
+import 'element-plus/es/components/timeline/style/css'
+import 'element-plus/es/components/timeline-item/style/css'
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import { type Account, type AuditEvent, type SnDetail, type SnItem, type SnStatus, errorMessage, exportCodes, generateCodes, getCode, listCodes, revealCode, searchAccounts, updateCode } from '../api'
 import { downloadCodes } from '../utils/csv'
 import { parseSnTime } from '../utils/time'

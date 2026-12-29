@@ -1,6 +1,5 @@
-import { createApp } from 'vue'
-import ElementPlus from 'element-plus'
-import 'element-plus/dist/index.css'
+import { createApp, watchEffect } from 'vue'
+import 'element-plus/es/components/base/style/css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import App from './App.vue'
 import router from './router'
@@ -8,5 +7,8 @@ import i18n from './i18n'
 import './composables/useTheme'
 import './styles/index.css'
 
-const app = createApp(App).use(router).use(i18n).use(ElementPlus)
-void router.isReady().then(() => app.mount('#app'))
+watchEffect(() => {
+  document.documentElement.lang = i18n.global.locale.value
+})
+// Install the host bridge before waiting for the first lazy business route.
+createApp(App).use(i18n).use(router).mount('#app')

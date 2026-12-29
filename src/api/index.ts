@@ -1,3 +1,5 @@
+import { getPageData } from './retryRead'
+import { parentTarget } from '../utils/hostOrigin'
 import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { getToken, getTokenGeneration, removeAllTokens, requestParentTokenRefresh, setToken } from '../utils/token'
 
@@ -37,7 +39,7 @@ mainApi.interceptors.response.use((response) => {
   if (config._generation !== getTokenGeneration()) return Promise.reject(error)
   if (!result?.accessToken) {
     window.dispatchEvent(new Event('sn-session-expired'))
-    window.parent.postMessage({ type: 'TOKEN_EXPIRED', id: `sn-expired-${Date.now()}` }, '*')
+    window.parent.postMessage({ type: 'TOKEN_EXPIRED', id: `sn-expired-${Date.now()}` }, parentTarget())
     return Promise.reject(error)
   }
   setToken(result.accessToken)
@@ -68,9 +70,9 @@ async function data<T>(request: Promise<{ data: Envelope<T> }>): Promise<T> {
 export const verifyCurrentToken = () => mainApi.get<{ code: number; data: { id: number; roles: string[] } }>('/plugin/verify-token')
 export type AccessScope = 'root-only' | 'admin-only' | 'manager-only' | 'auth-only'
 export interface SnAccess { allowed: boolean; access_scope: AccessScope | null }
-export const getManagementAccess = () => data<SnAccess>(mainApi.get('/plugin-sn/access'))
+export const getManagementAccess = () => data<SnAccess>(getPageData<Envelope<SnAccess>>(mainApi, '/plugin-sn/access', {}))
 export const searchAccounts = (q: string, page = 1) => data<Page<Account>>(mainApi.get('/plugin-sn/accounts', { params: { q, page, page_size: 30 } }))
-export const listCodes = (params: { q?: string; status?: string; user_id?: number; page: number; page_size: number }) => data<Page<SnItem>>(mainApi.get('/plugin-sn', { params }))
+export const listCodes = (params: { q?: string; status?: string; user_id?: number; page: number; page_size: number }) => data<Page<SnItem>>(getPageData<Envelope<Page<SnItem>>>(mainApi, '/plugin-sn', { params }))
 export const getCode = (id: number) => data<SnDetail>(mainApi.get(`/plugin-sn/${id}`))
 export const generateCodes = (payload: { user_id: number; count: number; remark: string }) => data<{ items: (SnItem & { sn: string })[] }>(mainApi.post('/plugin-sn/generate', payload))
 export const updateCode = (id: number, payload: { enabled?: boolean; remark?: string }) => data<SnItem>(mainApi.patch(`/plugin-sn/${id}`, payload))

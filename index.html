@@ -1,5 +1,19 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>SN 管理</title></head>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SN 管理</title>
+    <!-- The retry control must work even if the entry stylesheet is missing. -->
+    <style>
+      [data-missing-style] .session-state {
+        position: fixed; inset: 0; z-index: 5000; display: grid; place-content: center;
+        overflow: auto; gap: 12px; padding: 24px; text-align: center;
+        color-scheme: light dark; background: Canvas; color: CanvasText; font: 15px/1.5 system-ui;
+      }
+      [data-missing-style] .session-state svg { display: none; }
+      [data-missing-style] .session-state button { margin: 12px auto; min-height: 36px; padding: 4px 16px; }
+    </style>
+  </head>
   <body><div id="app"></div><script type="module" src="/src/main.ts"></script></body>
 </html>

@@ -1,6 +1,8 @@
+import { isParentMessage } from '../utils/hostOrigin'
 import { createI18n } from 'vue-i18n'
 
 const zh = {
+  pageFailed: '页面加载失败，请重试。',
   title: 'SN 分发管理', subtitle: '生成账号专属 SN，分发给 Rokid 设备完成激活。每个 SN 绑定一台设备。',
   connecting: '正在验证 SN 管理权限…', accessDenied: '当前账号没有 SN 管理权限', accessRevoked: 'SN 管理权限已变更',
   accessDeniedHint: '请联系 root 管理员检查插件访问范围，权限调整后可重新验证。', recheckAccess: '重新验证权限', fromHost: '请从主系统的 SN 分发管理插件进入。',
@@ -25,6 +27,7 @@ const zh = {
   events: { generate: '生成', activate: '激活', login: '登录', reveal: '查看完整码', export: '导出', disable: '停用', enable: '恢复', update: '更新' },
 }
 const en = {
+  pageFailed: 'Could not load this page. Please try again.',
   title: 'SN distribution', subtitle: 'Generate account-bound SN codes for Rokid activation. Each SN binds to one device.',
   connecting: 'Verifying SN management access…', accessDenied: 'This account does not have SN management access', accessRevoked: 'SN management access has changed',
   accessDeniedHint: 'Ask a root administrator to check the plugin access scope, then verify access again.', recheckAccess: 'Verify access again', fromHost: 'Open SN distribution from the main application.',
@@ -60,6 +63,6 @@ export function setLanguage(lang: unknown) {
   if (typeof lang === 'string' && supportedLocales.includes(lang as typeof supportedLocales[number])) i18n.global.locale.value = lang as typeof supportedLocales[number]
 }
 window.addEventListener('message', (event) => {
-  if (event.source === window.parent && event.data?.type === 'LANG_CHANGE') setLanguage(event.data.payload?.lang)
+  if (isParentMessage(event) && event.data?.type === 'LANG_CHANGE') setLanguage(event.data.payload?.lang)
 })
 export default i18n

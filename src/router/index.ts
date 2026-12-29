@@ -6,5 +6,8 @@ const router = createRouter({ history: createWebHistory(), routes: [
   { path: '/codes', component: () => import('../views/SnList.vue') },
   { path: '/:pathMatch(.*)*', redirect: '/codes' },
 ] })
-router.afterEach((to) => notifyHostPluginUrlChanged(to.fullPath))
+router.afterEach((to, _from, failure) => {
+  if (failure) return
+  notifyHostPluginUrlChanged(to.fullPath)
+})
 export default router

@@ -1,3 +1,4 @@
+import { parentTarget } from './hostOrigin'
 interface HostEventMessage {
   type: 'EVENT'
   id: string
@@ -19,7 +20,7 @@ function postHostEvent(payload: HostEventMessage['payload']): void {
       id: createMessageId(),
       payload,
     },
-    '*',
+    parentTarget(),
   )
 }
 

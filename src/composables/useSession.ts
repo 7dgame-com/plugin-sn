@@ -1,3 +1,4 @@
+import { retryTransientRead } from '../api/retryRead'
 import { computed, ref } from 'vue'
 import { getManagementAccess, verifyCurrentToken } from '../api'
 import { removeAllTokens, requestParentTokenRefresh, setToken } from '../utils/token'
@@ -20,7 +21,7 @@ export function useSession() {
     userId.value = null
     state.value = 'checking'
     try {
-      const { data: body } = await verifyCurrentToken()
+      const { data: body } = await retryTransientRead(verifyCurrentToken, () => run === generation)
       if (run !== generation) return
       if (body.code !== 0 || !Number.isInteger(body.data?.id) || body.data.id <= 0) { deny(); return }
       const access = await getManagementAccess()

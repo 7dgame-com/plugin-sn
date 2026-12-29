@@ -5,6 +5,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     plugins: [vue()],
+    optimizeDeps: {
+      entries: ['index.html', 'src/views/*.vue', 'src/layout/*.vue', 'src/components/*.vue'],
+    },
     server: {
       port: 3018,
       strictPort: true,
@@ -14,6 +17,10 @@ export default defineConfig(({ mode }) => {
         rewrite: (path: string) => path.replace(/^\/api/, ''),
       } },
     },
-    test: { environment: 'jsdom', globals: true },
+    test: {
+      server: { deps: { inline: [/element-plus\/es\/components\/[^/]+\/style\//] } },
+      environment: 'jsdom',
+      globals: true,
+    },
   }
 })
